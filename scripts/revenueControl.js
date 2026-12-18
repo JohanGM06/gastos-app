@@ -4,10 +4,21 @@ let controlData = null;
 async function cargarControl() {
     setStatus('Sincronizando...');
     try {
-        const r = await fetch(`${SCRIPT_URL}?modulo=control&mes=${encodeURIComponent(mesActual)}&t=${Date.now()}`);
+        const r = await fetch(`${SCRIPT_URL}?modulo=control&mes=${encodeURIComponent(mesActual)}&anio=${anioActual}&t=${Date.now()}`);
         const d = await r.json();
         controlData = d;
-        mesBloque = d.mesBloque || mesActual; // actualizar mes del bloque
+        mesBloque = d.mesBloque || mesActual;      // mes del bloque que se está editando
+        anioBloque = d.anioBloque || anioActual;   // año de la hoja de ese bloque
+        if (d.error) {
+            // Ese mes no tiene bloque en la hoja (ej. Enero 2026: nació antes de este orden)
+            setStatus('Sin datos de control');
+            controlData = null;
+            renderIngresos({});
+            const msg = '<div class="empty">No hay datos de control para este mes</div>';
+            document.getElementById('d-lista').innerHTML = msg;
+            document.getElementById('p-lista').innerHTML = msg;
+            return;
+        }
         setStatus('✓ Sincronizado');
         renderIngresos(d.ingresos || {});
         renderDeudas(d.deudas || []);
@@ -82,6 +93,7 @@ async function borrarExtra(idx) {
             headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify({
                 accion: 'guardar_ingreso',
+                anio: anioBloque,
                 mes: mesBloque,
                 sueldo: parseCOP('i-sueldo'),
                 subsidio: parseCOP('i-subsidio'),
@@ -110,6 +122,7 @@ async function guardarIngresos() {
             headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify({
                 accion: 'guardar_ingreso',
+                anio: anioBloque,
                 mes: mesBloque,
                 sueldo: parseCOP('i-sueldo'),
                 subsidio: parseCOP('i-subsidio'),
@@ -161,7 +174,7 @@ async function borrarItem(tipo, fila, nombre, elId) {
         const r = await fetch(SCRIPT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ accion, fila, mes: mesBloque }) // ← agrega mes
+            body: JSON.stringify({ accion, fila, anio: anioBloque, mes: mesBloque })
         });
         const d = await r.json();
         if (d.ok) { toast('✓ Eliminado', 'ok'); await cargarControl(); }

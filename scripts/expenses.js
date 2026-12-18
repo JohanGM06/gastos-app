@@ -2,10 +2,10 @@
 async function cargarGastos() {
     setStatus('Sincronizando...');
     try {
-        const r = await fetch(`${SCRIPT_URL}?modulo=gastos&mes=${encodeURIComponent(mesActual)}&t=${Date.now()}`);
+        const r = await fetch(`${SCRIPT_URL}?modulo=gastos&mes=${encodeURIComponent(mesActual)}&anio=${anioActual}&t=${Date.now()}`);
         const d = await r.json();
         gastos = d.gastos || []; sobrasteBase = d.sobrante || 0;
-        setStatus('✓ Sincronizado');
+        setStatus(d.error ? '⚠ ' + d.error : '✓ Sincronizado');
         renderGastos();
     } catch (e) { setStatus('Sin conexión'); toast('No se pudo conectar', 'err'); }
 }
@@ -25,13 +25,19 @@ function parsearGasto() {
     return { desc: desc.charAt(0).toUpperCase() + desc.slice(1).toLowerCase(), monto, tipo, pago };
 }
 
+// Hora del celular en el momento de guardar: 'yyyy-MM-dd HH:mm' (el script la deja como dd/mm/yyyy h:mm)
+function fechaCelular() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 async function guardarGasto() {
     const p = parsearGasto();
     if (!p) { toast('Escribe descripción y monto', 'err'); return; }
     const btn = document.getElementById('g-btn');
     btn.disabled = true; btn.textContent = 'Guardando...';
     try {
-        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion: 'guardar_gasto', mes: mesActual, desc: p.desc, monto: p.monto, tipo: p.tipo, pago: p.pago }) });
+        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion: 'guardar_gasto', anio: anioActual, mes: mesActual, fecha: fechaCelular(), desc: p.desc, monto: p.monto, tipo: p.tipo, pago: p.pago }) });
         const d = await r.json();
         if (d.ok) {
             document.getElementById('g-desc').value = '';
@@ -47,7 +53,7 @@ async function borrarGasto(fila, desc, el) {
     if (!confirm('¿Borrar "' + desc + '"?')) return;
     el.classList.add('removing');
     try {
-        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion: 'borrar_gasto', fila }) });
+        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion: 'borrar_gasto', anio: anioActual, fila }) });
         const d = await r.json();
         if (d.ok) { toast('✓ Eliminado', 'ok'); await cargarGastos(); }
         else throw new Error(d.error);
@@ -101,7 +107,7 @@ function renderGastos() {
         const pagoIcon = pago === 'Crédito' ? '💳' : '🏦';
         return `<div class="item" id="gi-${g.fila}">
       <div class="item-dot" style="background:${t.color}"></div>
-      <div class="item-info"><div class="item-name">${g.desc}</div><div class="item-sub">${t.emoji} ${g.tipo || 'Otros'} &nbsp;<span class="pago-badge ${pagoClass}">${pagoIcon} ${pago}</span></div></div>
+      <div class="item-info"><div class="item-name">${g.desc}</div><div class="item-sub">${t.emoji} ${g.tipo || 'Otros'} &nbsp;<span class="pago-badge ${pagoClass}">${pagoIcon} ${pago}</span></div>${g.fecha ? `<div class="item-fecha">🕒 ${g.fecha}</div>` : ''}</div>
       <span class="item-amount">${cop(g.monto)}</span>
       <button class="btn-del" onclick="borrarGasto(${g.fila},'${g.desc.replace(/'/g, "\\'")}',document.getElementById('gi-${g.fila}'))">×</button>
     </div>`;
