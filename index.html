@@ -192,6 +192,32 @@
     </div>
   </div>
 
+  <!-- ══ MODAL: CREAR AÑO NUEVO (2 pasos) ══ -->
+  <div class="overlay" id="overlay-anio" onclick="cerrarCrearAnio(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div id="ca-paso-1">
+        <h3>Crear año <span id="ca-anio-1"></span></h3>
+        <p class="ca-texto">Se van a crear en tu hoja las pestañas del año nuevo (control de gastos y gastos diarios) a partir de las plantillas, y una copia congelada del ahorro del año que termina.</p>
+        <p class="ca-texto">¿Quieres crearlo?</p>
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="cerrarCrearAnio()">Cancelar</button>
+          <button class="btn-primary" style="flex:1" onclick="pasoConfirmar()">Sí, crear</button>
+        </div>
+      </div>
+      <div id="ca-paso-2" style="display:none">
+        <h3>Confirma para crear <span id="ca-anio-2"></span></h3>
+        <p class="ca-texto">Escribe <strong>Confirmar</strong> para continuar.</p>
+        <div class="inp-wrap"><input type="text" id="ca-input" placeholder="Confirmar" autocomplete="off"
+            autocapitalize="off" oninput="validarConfirmar()" onkeydown="if(event.key==='Enter')crearAnioNuevoApp()" /></div>
+        <p class="ca-error" id="ca-error"></p>
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="cerrarCrearAnio()">Cancelar</button>
+          <button class="btn-primary" style="flex:1" id="ca-crear" onclick="crearAnioNuevoApp()" disabled>Crear año</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ══ MODAL: DETALLE DE GASTO ══ -->
   <div class="overlay" id="overlay-gasto" onclick="cerrarDetalle(event)">
     <div class="modal" onclick="event.stopPropagation()">

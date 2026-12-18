@@ -1007,3 +1007,27 @@ body.dark .det-val {
 body.dark .item-tap:active {
     background: rgba(255, 255, 255, 0.06);
 }
+
+/* ── Modal crear año ── */
+.ca-texto {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.45;
+    margin-bottom: 10px;
+}
+
+.ca-error {
+    font-size: 13px;
+    color: #d93025;
+    margin: 0 0 10px;
+    min-height: 0;
+}
+
+.btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+body.dark .ca-texto {
+    color: #9aa0a6;
+}
