@@ -66,7 +66,7 @@
           <option value="Ocio">🎮 Ocio</option>
           <option value="Mascotas">🐱 Mascotas</option>
           <option value="Salud">💊 Salud</option>
-          <option value="Personal">👗 Personal</option>
+          <option value="Hogar">🏠 Hogar</option>
           <option value="Regalos">🎁 Regalos</option>
           <option value="Otros">💸 Otros</option>
         </select>
@@ -188,6 +188,21 @@
       <div class="modal-btns">
         <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
         <button class="btn-primary" style="flex:1" onclick="guardarModal()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: DETALLE DE GASTO ══ -->
+  <div class="overlay" id="overlay-gasto" onclick="cerrarDetalle(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="det-desc">Gasto</h3>
+      <div class="det-monto" id="det-monto"></div>
+      <div class="det-row"><span class="det-label">Categoría</span><span class="det-val" id="det-tipo"></span></div>
+      <div class="det-row"><span class="det-label">Forma de pago</span><span class="det-val" id="det-pago"></span></div>
+      <div class="det-row"><span class="det-label">Fecha</span><span class="det-val" id="det-fecha"></span></div>
+      <div class="det-row"><span class="det-label">Hora</span><span class="det-val" id="det-hora"></span></div>
+      <div class="modal-btns" style="margin-top:14px">
+        <button class="btn-cancel" onclick="cerrarDetalle()">Cerrar</button>
       </div>
     </div>
   </div>

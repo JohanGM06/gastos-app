@@ -958,13 +958,52 @@ body.dark .badge-credito {
 }
 
 
-/* ── Fecha y hora debajo de cada gasto ── */
-.item-fecha {
-    font-size: 10px;
-    color: #9aa0a6;
-    margin-top: 2px;
+/* ── Detalle de gasto (modal al tocar un gasto) ── */
+.item-tap {
+    cursor: pointer;
 }
 
-body.dark .item-fecha {
-    color: #80868b;
+.item-tap:active {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.det-monto {
+    font-size: 26px;
+    font-weight: 700;
+    color: #d93025;
+    margin-bottom: 12px;
+}
+
+.det-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 14px;
+}
+
+.det-label {
+    color: #888;
+}
+
+.det-val {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+body.dark .det-row {
+    border-top-color: #3c4043;
+}
+
+body.dark .det-label {
+    color: #9aa0a6;
+}
+
+body.dark .det-val {
+    color: #e8eaed;
+}
+
+body.dark .item-tap:active {
+    background: rgba(255, 255, 255, 0.06);
 }
