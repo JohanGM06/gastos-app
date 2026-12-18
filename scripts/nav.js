@@ -8,7 +8,10 @@ MESES.forEach(m => {
     sel.appendChild(o);
 });
 
-function pintarAnios(lista) {
+const OPCION_CREAR = '__crear__';
+let anioNuevoPropuesto = null;   // año que se crearía (solo si la lista vino del script)
+
+function pintarAnios(lista, desdeScript) {
     selAnio.innerHTML = '';
     lista.forEach(a => {
         const o = document.createElement('option');
@@ -16,6 +19,12 @@ function pintarAnios(lista) {
         if (a === anioActual) o.selected = true;
         selAnio.appendChild(o);
     });
+    anioNuevoPropuesto = desdeScript ? Math.max.apply(null, lista) + 1 : null;
+    if (anioNuevoPropuesto) {
+        const o = document.createElement('option');
+        o.value = OPCION_CREAR; o.textContent = '＋ Crear ' + anioNuevoPropuesto;
+        selAnio.appendChild(o);
+    }
 }
 
 // Pide al script los años que existen (CONTROL_GASTOS_ANUAL_<año>). Si falla, usa solo el actual.
@@ -26,13 +35,14 @@ async function cargarAnios() {
         const d = await r.json();
         lista = (d.anios || []).map(Number).filter(Boolean);
     } catch (e) { /* sin conexión: se usa el año actual */ }
+    const desdeScript = lista.length > 0;   // solo se ofrece "Crear" si la lista es real
     if (!lista.length) lista = [anioActual];
     // Si el año recordado ya no existe, se usa el más cercano disponible
     if (lista.indexOf(anioActual) < 0) {
         anioActual = lista.reduce((a, b) => Math.abs(b - anioActual) < Math.abs(a - anioActual) ? b : a);
         guardarVista();
     }
-    pintarAnios(lista);
+    pintarAnios(lista, desdeScript);
 }
 
 function recargarPantalla() {
@@ -48,6 +58,11 @@ sel.addEventListener('change', () => {
     recargarPantalla();
 });
 selAnio.addEventListener('change', () => {
+    if (selAnio.value === OPCION_CREAR) {
+        selAnio.value = String(anioActual);   // el selector vuelve al año actual; la creación pide confirmación
+        abrirCrearAnio();
+        return;
+    }
     anioActual = parseInt(selAnio.value, 10);
     guardarVista();
     recargarPantalla();
