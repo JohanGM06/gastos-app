@@ -16,7 +16,7 @@ async function guardarModal() {
     if (!nombre || monto <= 0) { toast('Escribe nombre y monto', 'err'); return; }
     const accion = modalTipo === 'deuda' ? 'guardar_deuda' : 'guardar_pago';
     try {
-        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion, mes: mesBloque, nombre, monto }) });
+        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion, anio: anioBloque, mes: mesBloque, nombre, monto }) });
         const d = await r.json();
         if (d.ok) { cerrarModal(); toast('✓ Guardado', 'ok'); await cargarControl(); }
         else throw new Error(d.error);

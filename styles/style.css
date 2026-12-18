@@ -26,12 +26,20 @@ body {
     align-items: flex-start;
 }
 
+.header-left {
+    min-width: 0;
+    flex: 1;
+}
+
 .header-left h1 {
     font-size: 17px;
     font-weight: 600;
 }
 
 .header-left p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 11px;
     opacity: 0.75;
     margin-top: 2px;
@@ -51,6 +59,11 @@ body {
 .month-sel option {
     color: #1a1a1a;
     background: white;
+}
+
+.anio-sel {
+    padding-left: 8px;
+    padding-right: 8px;
 }
 
 /* ── Nav bar ── */
@@ -942,4 +955,16 @@ body.dark .badge-debito {
 body.dark .badge-credito {
     background: #3b0764;
     color: #c4b5fd;
+}
+
+
+/* ── Fecha y hora debajo de cada gasto ── */
+.item-fecha {
+    font-size: 10px;
+    color: #9aa0a6;
+    margin-top: 2px;
+}
+
+body.dark .item-fecha {
+    color: #80868b;
 }

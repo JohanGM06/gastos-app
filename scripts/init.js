@@ -3,4 +3,7 @@ document.getElementById('g-desc').addEventListener('keydown', e => { if (e.key =
 document.getElementById('g-monto').addEventListener('keydown', e => { if (e.key === 'Enter') guardarGasto(); });
 document.getElementById('modal-monto').addEventListener('keydown', e => { if (e.key === 'Enter') guardarModal(); });
 
-cargarGastos();
+(async function () {
+    await cargarAnios();   // llena el selector de año y valida el año recordado
+    cargarGastos();
+})();

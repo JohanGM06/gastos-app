@@ -1,17 +1,56 @@
-// ── Mes selector ─────────────────────────────────────────────────
+// ── Selectores de año y mes ──────────────────────────────────────
 const sel = document.getElementById('mes-sel');
+const selAnio = document.getElementById('anio-sel');
 MESES.forEach(m => {
     const o = document.createElement('option');
     o.value = m; o.textContent = m;
     if (m === mesActual) o.selected = true;
     sel.appendChild(o);
 });
-sel.addEventListener('change', () => {
-    mesActual = sel.value;
+
+function pintarAnios(lista) {
+    selAnio.innerHTML = '';
+    lista.forEach(a => {
+        const o = document.createElement('option');
+        o.value = a; o.textContent = a;
+        if (a === anioActual) o.selected = true;
+        selAnio.appendChild(o);
+    });
+}
+
+// Pide al script los años que existen (CONTROL_GASTOS_ANUAL_<año>). Si falla, usa solo el actual.
+async function cargarAnios() {
+    let lista = [];
+    try {
+        const r = await fetch(`${SCRIPT_URL}?modulo=anios&t=${Date.now()}`);
+        const d = await r.json();
+        lista = (d.anios || []).map(Number).filter(Boolean);
+    } catch (e) { /* sin conexión: se usa el año actual */ }
+    if (!lista.length) lista = [anioActual];
+    // Si el año recordado ya no existe, se usa el más cercano disponible
+    if (lista.indexOf(anioActual) < 0) {
+        anioActual = lista.reduce((a, b) => Math.abs(b - anioActual) < Math.abs(a - anioActual) ? b : a);
+        guardarVista();
+    }
+    pintarAnios(lista);
+}
+
+function recargarPantalla() {
     const active = document.querySelector('.screen.active').id.replace('screen-', '');
     if (active === 'gastos') cargarGastos();
     else if (active === 'ingresos') cargarControl();
     else if (active === 'control') cargarControl();
+}
+
+sel.addEventListener('change', () => {
+    mesActual = sel.value;
+    guardarVista();
+    recargarPantalla();
+});
+selAnio.addEventListener('change', () => {
+    anioActual = parseInt(selAnio.value, 10);
+    guardarVista();
+    recargarPantalla();
 });
 
 // ── Nav ───────────────────────────────────────────────────────────
