@@ -105,11 +105,30 @@ function renderGastos() {
         const pago = g.pago || 'Débito';
         const pagoClass = pago === 'Crédito' ? 'badge-credito' : 'badge-debito';
         const pagoIcon = pago === 'Crédito' ? '💳' : '🏦';
-        return `<div class="item" id="gi-${g.fila}">
+        return `<div class="item item-tap" id="gi-${g.fila}" onclick="abrirDetalleGasto(${g.fila})">
       <div class="item-dot" style="background:${t.color}"></div>
-      <div class="item-info"><div class="item-name">${g.desc}</div><div class="item-sub">${t.emoji} ${g.tipo || 'Otros'} &nbsp;<span class="pago-badge ${pagoClass}">${pagoIcon} ${pago}</span></div>${g.fecha ? `<div class="item-fecha">🕒 ${g.fecha}</div>` : ''}</div>
+      <div class="item-info"><div class="item-name">${g.desc}</div><div class="item-sub">${t.emoji} ${g.tipo || 'Otros'} &nbsp;<span class="pago-badge ${pagoClass}">${pagoIcon} ${pago}</span></div></div>
       <span class="item-amount">${cop(g.monto)}</span>
-      <button class="btn-del" onclick="borrarGasto(${g.fila},'${g.desc.replace(/'/g, "\\'")}',document.getElementById('gi-${g.fila}'))">×</button>
+      <button class="btn-del" onclick="event.stopPropagation();borrarGasto(${g.fila},'${g.desc.replace(/'/g, "\\'")}',document.getElementById('gi-${g.fila}'))">×</button>
     </div>`;
     }).join('');
+}
+
+// ── Detalle de un gasto (se abre al tocarlo en la lista) ─────────
+function abrirDetalleGasto(fila) {
+    const g = gastos.find(x => x.fila === fila);
+    if (!g) return;
+    const t = TIPOS[g.tipo] || TIPOS['Otros'];
+    const pago = g.pago || 'Débito';
+    const partes = (g.fecha || '').split(' ');   // '18/12/2026 9:20' → fecha y hora
+    document.getElementById('det-desc').textContent = g.desc;
+    document.getElementById('det-monto').textContent = cop(g.monto);
+    document.getElementById('det-tipo').textContent = `${t.emoji} ${g.tipo || 'Otros'}`;
+    document.getElementById('det-pago').textContent = (pago === 'Crédito' ? '💳 ' : '🏦 ') + pago;
+    document.getElementById('det-fecha').textContent = partes[0] || 'Sin fecha registrada';
+    document.getElementById('det-hora').textContent = partes[1] || '—';
+    document.getElementById('overlay-gasto').classList.add('open');
+}
+function cerrarDetalle(e) {
+    if (!e || e.target === document.getElementById('overlay-gasto')) document.getElementById('overlay-gasto').classList.remove('open');
 }

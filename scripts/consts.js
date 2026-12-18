@@ -6,7 +6,8 @@ const TIPOS = {
     'Ocio': { color: '#A78BFA', emoji: '🎮' },
     'Mascotas': { color: '#F59E0B', emoji: '🐱' },
     'Salud': { color: '#34D399', emoji: '💊' },
-    'Personal': { color: '#F472B6', emoji: '👗' },
+    'Hogar': { color: '#F472B6', emoji: '🏠' },
+    'Personal': { color: '#F472B6', emoji: '🏠' },   // nombre anterior de "Hogar": solo para gastos viejos
     'Regalos': { color: '#60A5FA', emoji: '🎁' },
     'Otros': { color: '#94A3B8', emoji: '💸' },
 };
